@@ -257,3 +257,28 @@ async def test__async_database_resource_provider__stop_on_error__handles_gracefu
 
         # Assert
         assert provider._manager is None
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test__database_container__without_metrics__creates_the_manager_without_them() -> None:
+    """Test that metrics can be left out, as its default says."""
+    # Arrange
+    from dependency_injector import providers
+
+    from sqlalchemy_foundation_kit.contrib.dependency_injector import DatabaseContainer
+
+    config = MagicMock()
+    manager = MagicMock(aclose=AsyncMock())
+    container = DatabaseContainer(postgres_config=config, healthcheck_query=providers.Object(None))
+
+    with patch(
+        "sqlalchemy_foundation_kit.contrib.dependency_injector.database.create_async_session_manager",
+        return_value=manager,
+    ) as create_manager:
+        # Act
+        await container.init_resources()
+        await container.shutdown_resources()
+
+    # Assert
+    create_manager.assert_called_once_with(config, metrics=None)

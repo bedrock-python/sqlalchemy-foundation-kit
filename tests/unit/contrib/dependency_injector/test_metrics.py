@@ -57,3 +57,18 @@ def test___create_postgres_metrics__metrics_enabled__returns_metrics() -> None:
 
     # Assert
     assert result is not None
+
+
+@pytest.mark.unit
+def test__prometheus_metrics_container__without_postgres_settings__provides_none() -> None:
+    """Test that postgres_settings can be left out, as its default says."""
+    # Arrange
+    from sqlalchemy_foundation_kit.contrib.dependency_injector import PrometheusMetricsContainer
+
+    container = PrometheusMetricsContainer(metrics_settings=MagicMock(), default_prefix=None)
+
+    # Act
+    result = container.postgres_metrics()
+
+    # Assert
+    assert result is None

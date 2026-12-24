@@ -57,13 +57,15 @@ try:
         Configuration:
             - metrics_settings: General prometheus metrics settings (PrometheusMetricsSettingsProtocol).
             - default_prefix: Default prefix for infrastructure metrics (str | None).
-            - postgres_settings: PostgreSQL settings with metrics_enabled flag (PostgresMetricsSettingsProtocol).
+            - postgres_settings: PostgreSQL settings with metrics_enabled flag (PostgresMetricsSettingsProtocol,
+              default: None, which leaves postgres_metrics as None).
         """
 
         # Configuration
         metrics_settings = providers.Dependency()  # type: ignore[misc,var-annotated]
         default_prefix = providers.Dependency()  # type: ignore[misc,var-annotated]
-        postgres_settings = providers.Dependency(default=None)  # type: ignore[misc,var-annotated]
+        # Not Dependency(default=None): dependency-injector reads that None as "not defined".
+        postgres_settings = providers.Object(None)  # type: ignore[misc,var-annotated]
 
         # Postgres metrics
         postgres_metrics = providers.Singleton(  # type: ignore[misc,var-annotated]

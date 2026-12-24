@@ -314,8 +314,8 @@ class AppContainer(containers.DeclarativeContainer):
 container = AppContainer()
 await container.init_resources()
 
-# Use dependencies
-uow = container.database.uow()
+# Use dependencies: they hang off an async resource, so the provider call is awaited
+uow = await container.database.uow()
 async with uow.transaction() as tx:
     user = await tx.users.create(...)
 ```
