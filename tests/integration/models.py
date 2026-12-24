@@ -5,12 +5,14 @@ from __future__ import annotations
 import uuid
 from enum import StrEnum
 
+from pydantic import BaseModel
 from sqlalchemy import JSON, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from sqlalchemy_foundation_kit.base.models import Base, BaseTable, DatetimeColumnsMixin, UnConstrainedEnum
+from sqlalchemy_foundation_kit.base.types import PydanticJSONB
 
-__all__ = ["Base", "Status", "TestOrder", "TestProduct", "TestUser"]
+__all__ = ["Base", "Preferences", "Status", "TestOrder", "TestPreferences", "TestProduct", "TestUser"]
 
 
 class Status(StrEnum):
@@ -64,3 +66,20 @@ class TestOrder(BaseTable, DatetimeColumnsMixin):
     quantity: Mapped[int] = mapped_column()
     total_price: Mapped[float] = mapped_column()
     status: Mapped[str] = mapped_column(UnConstrainedEnum(Status), default=Status.PENDING.value)
+
+
+class Preferences(BaseModel):
+    """Value of a PydanticJSONB column: one required field, one with a default."""
+
+    theme: str
+    font_size: int = 12
+
+
+class TestPreferences(BaseTable):
+    """Table with a PydanticJSONB column."""
+
+    __tablename__ = "test_preferences"
+    __test__ = False
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    preferences: Mapped[Preferences] = mapped_column(PydanticJSONB(Preferences))
