@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.3](https://github.com/bedrock-python/sqlalchemy-foundation-kit/compare/sqlalchemy-foundation-kit-v0.5.2...sqlalchemy-foundation-kit-v0.5.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* a user or password with a space survives to_dsn() ([#114](https://github.com/bedrock-python/sqlalchemy-foundation-kit/issues/114)) ([c91a28e](https://github.com/bedrock-python/sqlalchemy-foundation-kit/commit/c91a28e547704d083bf0840767fd89db693a6778))
+* close the engine when the startup healthcheck fails ([#117](https://github.com/bedrock-python/sqlalchemy-foundation-kit/issues/117)) ([9e7982b](https://github.com/bedrock-python/sqlalchemy-foundation-kit/commit/9e7982be4c3304af83c86260884f347ef171bf10))
+* JSONB operators on a PydanticJSONB column no longer validate their operand ([#113](https://github.com/bedrock-python/sqlalchemy-foundation-kit/issues/113)) ([2788a66](https://github.com/bedrock-python/sqlalchemy-foundation-kit/commit/2788a66e645fed9ca917114bfdb18e824d334537))
+* let the dependency-injector containers run without metrics ([#118](https://github.com/bedrock-python/sqlalchemy-foundation-kit/issues/118)) ([3068cb7](https://github.com/bedrock-python/sqlalchemy-foundation-kit/commit/3068cb7d3d2dd6d8a291d23da460d01397ea375d))
+* record the pool wait of a caller that is cancelled while it queues ([#116](https://github.com/bedrock-python/sqlalchemy-foundation-kit/issues/116)) ([1f703dd](https://github.com/bedrock-python/sqlalchemy-foundation-kit/commit/1f703dd0244019f062a4cfa7749e62e83fb5cd62))
+
 ## [0.5.2](https://github.com/bedrock-python/sqlalchemy-foundation-kit/compare/sqlalchemy-foundation-kit-v0.5.1...sqlalchemy-foundation-kit-v0.5.2) (2026-11-12)
 
 
