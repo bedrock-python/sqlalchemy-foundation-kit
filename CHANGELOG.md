@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.4](https://github.com/bedrock-python/sqlalchemy-foundation-kit/compare/sqlalchemy-foundation-kit-v0.5.3...sqlalchemy-foundation-kit-v0.5.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** replace orjson with the patched fork meteorjson ([#122](https://github.com/bedrock-python/sqlalchemy-foundation-kit/issues/122)) ([2725441](https://github.com/bedrock-python/sqlalchemy-foundation-kit/commit/27254410ecb4f8290c8b74df6021959d5ba5bebf))
+
 ## [0.5.3](https://github.com/bedrock-python/sqlalchemy-foundation-kit/compare/sqlalchemy-foundation-kit-v0.5.2...sqlalchemy-foundation-kit-v0.5.3) (2026-12-24)
 
 
