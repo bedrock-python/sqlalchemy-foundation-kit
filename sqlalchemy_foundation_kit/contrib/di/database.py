@@ -96,20 +96,20 @@ class AsyncDatabaseProvider(BaseDishkaProvider):
         """Provide database session manager."""
         manager = self.create_session_manager(postgres_config, metrics)
 
-        if self._healthcheck_query is not None:
-            query = self._healthcheck_query
-
-            async def test_connection() -> None:
-                async with manager.session_maker() as session:
-                    await session.execute(text(query))
-
-            await retry_async_connection(
-                connect_func=test_connection,
-                service_name="PostgreSQL",
-                config=self._retry_config,
-            )
-
         try:
+            if self._healthcheck_query is not None:
+                query = self._healthcheck_query
+
+                async def test_connection() -> None:
+                    async with manager.session_maker() as session:
+                        await session.execute(text(query))
+
+                await retry_async_connection(
+                    connect_func=test_connection,
+                    service_name="PostgreSQL",
+                    config=self._retry_config,
+                )
+
             yield manager
         finally:
             try:

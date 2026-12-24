@@ -39,20 +39,20 @@ async def _create_session_manager_resource(
     """Resource factory: build manager, run healthcheck, yield, then close."""
     manager = create_async_session_manager(postgres_config, metrics=metrics)
 
-    if healthcheck_query is not None:
-        query = healthcheck_query
-
-        async def test_connection() -> None:
-            async with manager.session_maker() as session:
-                await session.execute(text(query))
-
-        await retry_async_connection(
-            connect_func=test_connection,
-            service_name="PostgreSQL",
-            config=retry_config,
-        )
-
     try:
+        if healthcheck_query is not None:
+            query = healthcheck_query
+
+            async def test_connection() -> None:
+                async with manager.session_maker() as session:
+                    await session.execute(text(query))
+
+            await retry_async_connection(
+                connect_func=test_connection,
+                service_name="PostgreSQL",
+                config=retry_config,
+            )
+
         yield manager
     finally:
         try:
@@ -159,6 +159,7 @@ class AsyncDatabaseResourceProvider:
     async def start(self) -> AsyncSessionManager[AsyncSession]:
         """Start session manager and perform healthcheck."""
         manager = create_async_session_manager(self._postgres_config, metrics=self._metrics)
+        self._manager = manager
 
         if self._healthcheck_query is not None:
             query = self._healthcheck_query
@@ -167,13 +168,16 @@ class AsyncDatabaseResourceProvider:
                 async with manager.session_maker() as session:
                     await session.execute(text(query))
 
-            await retry_async_connection(
-                connect_func=test_connection,
-                service_name="PostgreSQL",
-                config=self._retry_config,
-            )
+            try:
+                await retry_async_connection(
+                    connect_func=test_connection,
+                    service_name="PostgreSQL",
+                    config=self._retry_config,
+                )
+            except BaseException:
+                await self.stop()
+                raise
 
-        self._manager = manager
         return manager
 
     async def stop(self) -> None:
