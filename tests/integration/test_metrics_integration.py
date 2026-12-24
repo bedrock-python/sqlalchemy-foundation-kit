@@ -388,3 +388,26 @@ async def test__postgres_metrics__connection_refused__counts_an_error_and_its_wa
     timeouts, errors, waits = _connection_series(prefix)
     assert (timeouts, errors, waits) == (0.0, 1.0, 1.0)
     assert _error_types(prefix) == {"ConnectionRefusedError"}
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test__pool_metrics__caller_cancelled_while_queued__records_its_wait(
+    recording_manager: tuple[AsyncSessionManager[AsyncSession], _RecordingMetrics],
+) -> None:
+    # Arrange: the caller's own deadline is shorter than the pool timeout
+    manager, metrics = recording_manager
+
+    # Act
+    async with manager.get_session() as holder:
+        await holder.execute(text("SELECT 1"))
+        metrics.reset()
+        with pytest.raises(TimeoutError):
+            async with asyncio.timeout(0.1), manager.get_session() as session:
+                await session.execute(text("SELECT 1"))
+
+    # Assert
+    assert len(metrics.waits) == 1
+    duration, timed_out = metrics.waits[0]
+    assert timed_out is False
+    assert duration >= 0.09

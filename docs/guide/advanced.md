@@ -322,6 +322,9 @@ one return behind.
 the connect handshake when the pool has to grow. It is the metric that predicts a pool
 outage — it climbs while the pool saturates, and turns into
 `connection_timeouts_total` when the wait in the pool's own queue crosses `pool_timeout`.
+A caller that gives up earlier, because its own deadline cancels it, records its wait too, but
+is not counted as a timeout: with request deadlines shorter than `pool_timeout`, alert on the
+wait.
 Behind a transaction-mode PgBouncer with `pre_ping=True` it also holds PgBouncer's queue,
 which `pool_timeout` does not bound (see
 [Configuration → PgBouncer](configuration.md#pgbouncer)). The held duration is the time
