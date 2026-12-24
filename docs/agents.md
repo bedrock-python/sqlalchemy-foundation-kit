@@ -176,11 +176,12 @@ nothing is attached when it is `None`.
 | `.session_maker` | the `async_sessionmaker`; this is what the unit of work wants |
 | `.get_session()` | async context manager yielding a session with no transaction started |
 | `.get_transaction(isolation_level=None)` | async context manager yielding a session with a transaction open: commits on clean exit, rolls back on exception. An `isolation_level` is set on that transaction's connection and nothing else |
-| `await .aclose()` | disposes the engine under `asyncio.shield`, capped at `dispose_timeout`; idempotent, logs a warning on timeout |
+| `await .aclose()` | closes the idle connections under `asyncio.shield`, capped at `dispose_timeout`; idempotent, logs a warning on timeout. Does not wait for running transactions |
 | `async with manager:` | the same `aclose()` on exit |
 
 After `aclose()`, `get_session()` and `get_transaction()` raise
-`RuntimeError("AsyncSessionManager is closed")`.
+`RuntimeError("AsyncSessionManager is closed")`. A unit of work does not check: it keeps
+working on the `session_maker` and opens connections that nothing closes.
 
 `AsyncSessionManagerBuilder(url)` is the same object built fluently:
 `.with_echo(bool)`, `.with_pool(poolclass, pool_settings=None)`,
@@ -441,8 +442,10 @@ decorator.
     on *import* without their extra, with an `ImportError` naming the extra to install.
 14. **Metrics never raise into your code.** Every recorder call is wrapped: a broken
     metrics backend is logged at exception level and discarded, and the query proceeds.
-15. **Close the manager.** `await manager.aclose()` disposes the engine under a shield and
-    a `dispose_timeout` (30s). Skipping it leaks connections; calling it twice is fine.
+15. **Close the manager, last.** `await manager.aclose()` disposes the engine under a shield
+    and a `dispose_timeout` (30s). Skipping it leaks connections; calling it twice is fine.
+    It does not wait for running transactions, and their connections outlive it: finish or
+    await the work first, then close.
 16. **Through PgBouncer in transaction mode, only `SET LOCAL` and the server's own settings
     hold.** asyncpg `server_settings` are startup parameters. PgBouncer forwards the ones it
     tracks (`client_encoding`, `datestyle`, `timezone`, `standard_conforming_strings`,

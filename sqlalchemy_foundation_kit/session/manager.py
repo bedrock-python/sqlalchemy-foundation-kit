@@ -328,9 +328,8 @@ class AsyncSessionManager(Generic[SessionT]):
                 the pool checkout timeout — neither is reachable from a pool event.
             on_engine_created: Optional callback invoked with ``AsyncEngine`` after creation.
                 Use for OpenTelemetry instrumentation, custom event listeners, etc.
-            dispose_timeout: Maximum seconds to wait for engine disposal in :meth:`aclose`
-                (default: 30.0). Lower this in tests or short-lived environments; raise it
-                if you have long-running transactions that need more time to settle.
+            dispose_timeout: Maximum seconds :meth:`aclose` spends closing the idle
+                connections (default: 30.0). It is not a wait for running transactions.
             search_path: PostgreSQL ``search_path`` applied to every transaction with
                 ``SET LOCAL`` semantics, which is what survives a transaction-mode pooler
                 (default: None — nothing is sent, the server default applies). See
@@ -377,7 +376,11 @@ class AsyncSessionManager(Generic[SessionT]):
             on_engine_created(self._engine)
 
     async def aclose(self) -> None:
-        """Close the engine and all connections."""
+        """Dispose the engine: close the idle connections of its pool.
+
+        Does not wait for running transactions. They go on, and their connections are not
+        closed here, so finish the work that uses the manager before calling this.
+        """
         async with self._close_lock:
             if self._closed:
                 return
