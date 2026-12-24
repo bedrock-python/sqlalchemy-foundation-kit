@@ -113,7 +113,8 @@ class BasePostgresConfig(BaseSettings):
             list — applied to every transaction with ``SET LOCAL`` semantics.
         use_orjson_serialization: Serialize JSON / JSONB columns with orjson. Off by default:
             it needs the ``orjson`` extra, and orjson serializes some values (``datetime``,
-            ``UUID``, ``Decimal``, non-``str`` keys) that ``json.dumps`` rejects.
+            ``UUID``, ``Decimal``) that ``json.dumps`` rejects, and rejects some that it
+            accepts (non-``str`` keys, integers outside the 64-bit range).
         jit: JIT compilation setting (off/on), sent as a startup parameter only when set.
             ``None`` (the default) sends nothing and leaves the server's own setting; a
             transaction-mode PgBouncer rejects the parameter unless it tracks it.

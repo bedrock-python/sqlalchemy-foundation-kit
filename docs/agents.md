@@ -241,7 +241,11 @@ a wait histogram that never moves.
 
 `open_session` is the documented extension point: override it in a subclass to set a GUC,
 an RLS context or a statement timeout on every session, calling `super().open_session(...)`
-inside. `flush_before_commit=None` on `transaction()` falls back to the constructor value
+inside. Set it with `SELECT set_config('app.tenant_id', :tid, true)`: `SET` takes no bind
+parameters, and `true` ends the value with the transaction, so set it again after a
+`commit()` inside `managed_session()`.
+
+`flush_before_commit=None` on `transaction()` falls back to the constructor value
 (`True`), which flushes explicitly before the commit. The commit flushes too, so either way
 an integrity error raises as the block exits, through the same rollback, and reaches the
 caller unchanged; the library does not log it, because its message carries parameters and
