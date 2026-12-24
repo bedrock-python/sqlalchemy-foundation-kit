@@ -184,6 +184,9 @@ ConnectionSettings(
 - **`static`** — SQLAlchemy's `StaticPool`: exactly one connection, shared by every session. Concurrent sessions on it fail (`another operation is in progress`), so it is for tests, never for throughput. `size` must be 1
 - **`null`** — No pooling, creates new connection for each request (not recommended for production)
 
+SQLAlchemy 2.0.42 to 2.0.54 and 2.1.0 to 2.1.1 can lose a connection of the pool for good when a
+task is cancelled twice, which an anyio cancel scope does. Use 2.0.55, 2.1.2 or later.
+
 `size`, `max_overflow` and `timeout` describe a queue of connections, so only the queue
 pools receive them; `static` and `null` ignore them. `recycle` and `pre_ping` apply to
 every pool.

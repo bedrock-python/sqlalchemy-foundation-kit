@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Package | `sqlalchemy-foundation-kit` on PyPI, import root `sqlalchemy_foundation_kit` |
-| Requires | Python 3.11+, SQLAlchemy 2 (`>=2.0.35,<3`), Pydantic 2 (`>=2.5,<3`), asyncpg (`>=0.30,<1`), PostgreSQL |
+| Requires | Python 3.11+, SQLAlchemy 2 (`>=2.0.35,<3`; 2.0.42 to 2.0.54 and 2.1.0 to 2.1.1 can lose a pool connection when a task is cancelled twice, as under an anyio cancel scope), Pydantic 2 (`>=2.5,<3`), asyncpg (`>=0.30,<1`), PostgreSQL |
 | Install | `pip install sqlalchemy-foundation-kit` · extras: `settings`, `metrics`, `orjson`, `dishka`, `dependency-injector`, `telemetry`, `all` |
 | Async | the whole library. `AsyncEngine`, `AsyncSession`, `asyncpg` |
 | Sync | none. There is no sync mirror and no sync entry point |
