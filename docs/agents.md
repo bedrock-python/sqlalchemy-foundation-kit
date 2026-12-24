@@ -283,7 +283,7 @@ and the free function take `str | int`.
 | `BaseTable` | `Base`, `__abstract__`, plus a `__repr__` printing every column |
 | `DatetimeColumnsMixin` | `created_at` / `updated_at`, both `server_default=now()`, `updated_at` also `onupdate=now()`, so both hold the instant of the write in any session time zone. Index them with the class variables `__created_at_index__` / `__updated_at_index__`, both `False` by default |
 | `DB_NAMING_CONVENTION` | `ix` `%(column_0_label)s_idx`, `uq` `%(table_name)s_%(column_0_name)s_key`, `ck` `%(table_name)s_%(constraint_name)s_check`, `fk` `%(table_name)s_%(column_0_name)s_fkey`, `pk` `%(table_name)s_pkey` |
-| `PydanticJSONB(model_type)` | `TypeDecorator` over `JSONB`. Validates on write and on read; `model_type` is required. A row that no longer validates is logged and returned raw, not raised |
+| `PydanticJSONB(model_type)` | `TypeDecorator` over `JSONB`. Validates on write and on read; `model_type` is required. A row that no longer validates is logged and returned raw, not raised. Only a whole value is validated (stored, or compared with `==`, `!=`, `IN`); the operand of `contains`, `has_key`, `concat` and the other JSONB operators is sent as given |
 | `GenericJSONDict` | `dict[str, Any]`, for a JSONB column that needs no validation |
 | `UnConstrainedEnum` | a `functools.partial` of `sqlalchemy.Enum` with `native_enum=False`, `create_constraint=False`, `validate_strings=True` — a `VARCHAR` column, so a new member needs no migration |
 | `load_orm_metadata(models_modules, metadata=None)` | imports each module path so its models register, then returns `metadata` or `Base.metadata`. This is what an Alembic `env.py` calls |

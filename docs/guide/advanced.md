@@ -844,6 +844,15 @@ prefs = user.preferences  # UserPreferences instance
 print(prefs.theme)  # "dark"
 ```
 
+Only a whole value is validated: one being stored, or compared with `==`, `!=` or `IN`. The
+operand of every other JSONB operator is sent as given, as on a plain `JSONB` column:
+
+```python
+select(UserDB).where(UserDB.preferences.contains({"theme": "dark"}))  # that key alone
+select(UserDB).where(UserDB.preferences.has_key("language"))
+update(UserDB).values(preferences=UserDB.preferences.concat({"theme": "light"}))  # other keys stay
+```
+
 ### UnConstrainedEnum
 
 Store enums without database constraints for flexibility:
