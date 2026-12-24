@@ -350,8 +350,10 @@ BasePostgresConfig(
 
 It becomes the engine's JSON serializer, so every `JSON` / `JSONB` column uses it,
 `PydanticJSONB` included. orjson also serializes values `json.dumps` rejects — `datetime`,
-`UUID`, `Decimal`, non-`str` keys — so a service that turns it off again has to keep its
-JSON columns to plain JSON types. Up to 0.4.0 it was on by default.
+`UUID`, `Decimal` — so a service that turns it off again has to keep its JSON columns to
+plain JSON types. The other way round, it raises `TypeError` for two things `json.dumps`
+accepts: a dict key that is not a `str`, such as `{1: "a"}`, and an integer outside the
+64-bit range. Up to 0.4.0 it was on by default.
 
 **JIT (Just-In-Time Compilation):**
 

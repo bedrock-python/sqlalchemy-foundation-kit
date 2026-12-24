@@ -277,7 +277,7 @@ class AsyncSQLAlchemyUnitOfWork(AsyncUnitOfWork[T], Generic[T]):
         """Open a session with optional isolation level applied.
 
         This is the extension point for subclasses that need custom session setup
-        (e.g., RLS context, session-level GUCs, custom statement timeouts).
+        (e.g., RLS context, GUCs, custom statement timeouts).
         Override to wrap or augment session creation while preserving isolation handling.
 
         Used internally by :meth:`transaction` and :meth:`query`.
@@ -292,7 +292,10 @@ class AsyncSQLAlchemyUnitOfWork(AsyncUnitOfWork[T], Generic[T]):
             ValueError: If isolation_level is not supported.
 
         Examples:
-            Subclass that sets a session-level GUC for every transaction:
+            Subclass that sets a GUC for every transaction. ``SET`` takes no bind
+            parameters, ``set_config`` does; ``true`` keeps the value inside the
+            transaction, so it cannot follow the connection back into the pool. After a
+            ``commit()`` inside :meth:`managed_session` it has to be set again:
 
                 class TenantUnitOfWork(AsyncSQLAlchemyUnitOfWork):
                     def __init__(self, session_maker, tx_factory, tenant_id):
@@ -303,8 +306,8 @@ class AsyncSQLAlchemyUnitOfWork(AsyncUnitOfWork[T], Generic[T]):
                     async def open_session(self, isolation_level=None):
                         async with super().open_session(isolation_level) as session:
                             await session.execute(
-                                text("SET app.tenant_id = :tid"),
-                                {"tid": self._tenant_id},
+                                text("SELECT set_config('app.tenant_id', :tid, true)"),
+                                {"tid": str(self._tenant_id)},
                             )
                             yield session
         """
