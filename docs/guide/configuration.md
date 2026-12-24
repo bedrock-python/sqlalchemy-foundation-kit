@@ -376,6 +376,8 @@ If you don't want `pydantic-settings`, implement `PostgresSettingsProtocol`:
 
 ```python
 from dataclasses import dataclass
+from urllib.parse import quote
+
 from pydantic import SecretStr
 from sqlalchemy_foundation_kit import (
     PostgresSettingsProtocol,
@@ -421,9 +423,10 @@ class MyPostgresConfig:
     
     def to_dsn(self, driver: str | None = "asyncpg", mask_password: bool = False) -> str:
         conn = self.connection
-        password = "**********" if mask_password else conn.password.get_secret_value()
+        user = quote(conn.user, safe="")  # not quote_plus: "+" is not decoded to a space
+        password = "**********" if mask_password else quote(conn.password.get_secret_value(), safe="")
         scheme = f"postgresql+{driver}" if driver else "postgresql"
-        return f"{scheme}://{conn.user}:{password}@{conn.host}:{conn.port}/{conn.database}"
+        return f"{scheme}://{user}:{password}@{conn.host}:{conn.port}/{conn.database}"
 ```
 
 ## PgBouncer

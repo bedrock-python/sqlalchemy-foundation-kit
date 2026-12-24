@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Literal
-from urllib.parse import quote_plus
+from urllib.parse import quote
 
 from ...base.engine import PoolClassStr
 
@@ -178,8 +178,9 @@ class BasePostgresConfig(BaseSettings):
             >>> config.to_dsn(mask_password=True)
             'postgresql+asyncpg://user:**********@localhost:5432/mydb'
         """
-        user = quote_plus(self.connection.user)
-        password = "**********" if mask_password else quote_plus(self.connection.password.get_secret_value())
+        # Not quote_plus: a DSN reader decodes %20 to a space but keeps "+" as a plus sign.
+        user = quote(self.connection.user, safe="")
+        password = "**********" if mask_password else quote(self.connection.password.get_secret_value(), safe="")
         scheme = f"postgresql+{driver}" if driver else "postgresql"
         return f"{scheme}://{user}:{password}@{self.connection.host}:{self.connection.port}/{self.connection.database}"
 

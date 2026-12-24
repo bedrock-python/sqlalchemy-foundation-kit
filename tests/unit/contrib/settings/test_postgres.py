@@ -9,6 +9,7 @@ pytest.importorskip("pydantic")
 pytest.importorskip("pydantic_settings")
 
 from pydantic import SecretStr, ValidationError
+from sqlalchemy.engine import make_url
 
 from sqlalchemy_foundation_kit.contrib.settings.postgres import (
     BasePostgresConfig,
@@ -387,6 +388,22 @@ def test__base_postgres_config__to_dsn_special_chars_in_password__url_encoded() 
     # Assert
     # @ should be encoded as %40, : as %3A, # as %23
     assert "test%40pass%3Aword%23123" in dsn
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("credential", ["two words", "a+b", "a b+c%d@/:?#", "100%25", "пароль"])
+def test__base_postgres_config__to_dsn__credentials_survive_url_parsing(credential: str) -> None:
+    # Arrange
+    config = BasePostgresConfig(
+        connection=ConnectionSettings(user=credential, password=SecretStr(credential), database="testdb"),
+        application_name="test",
+    )
+
+    # Act
+    url = make_url(config.to_dsn())
+
+    # Assert
+    assert (url.username, url.password) == (credential, credential)
 
 
 @pytest.mark.unit
