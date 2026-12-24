@@ -3,11 +3,28 @@
 from __future__ import annotations
 
 import decimal
+import functools
 import logging
+import types
 
 from ._optional import require_optional
 
 logger = logging.getLogger(__name__)
+
+
+@functools.cache
+def _load_orjson() -> types.ModuleType:
+    """Import meteorjson, the patched orjson fork that the ``orjson`` extra installs.
+
+    An orjson installed without the extra keeps working.
+
+    Raises:
+        ImportError: If neither is installed.
+    """
+    try:
+        return require_optional("meteorjson", "orjson")
+    except ImportError:
+        return require_optional("orjson", "orjson")
 
 
 def _default_json_encoder(obj: object) -> str:
@@ -51,13 +68,13 @@ def _json_serializer(obj: object) -> str:
         UTF-8 encoded JSON string.
 
     Raises:
-        ImportError: If orjson is not installed.
+        ImportError: If neither meteorjson nor orjson is installed.
 
     Examples:
         >>> _json_serializer({"key": "value"})
         '{"key":"value"}'
     """
-    orjson = require_optional("orjson", "orjson")
+    orjson = _load_orjson()
 
     try:
         return orjson.dumps(obj, default=_default_json_encoder).decode("utf-8")  # type: ignore[no-any-return]
@@ -73,7 +90,7 @@ def configure_orjson_serialization() -> dict[str, object]:
         Dictionary with json_serializer and json_deserializer configured.
 
     Raises:
-        ImportError: If orjson is not installed.
+        ImportError: If neither meteorjson nor orjson is installed.
 
     Examples:
         >>> config = configure_orjson_serialization()
@@ -82,7 +99,7 @@ def configure_orjson_serialization() -> dict[str, object]:
         >>> "json_deserializer" in config
         True
     """
-    orjson = require_optional("orjson", "orjson")
+    orjson = _load_orjson()
 
     return {
         "json_serializer": _json_serializer,

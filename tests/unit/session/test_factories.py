@@ -626,10 +626,14 @@ def test__create_async_session_manager__db_schema__becomes_the_manager_search_pa
 
 @pytest.fixture
 def without_orjson(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Make ``import orjson`` fail, as on a ``[settings]``-only install."""
+    """Make both orjson imports fail, as on a ``[settings]``-only install."""
     import sys
 
+    from sqlalchemy_foundation_kit.base.serialization import _load_orjson
+
+    monkeypatch.setitem(sys.modules, "meteorjson", None)
     monkeypatch.setitem(sys.modules, "orjson", None)
+    _load_orjson.cache_clear()
 
 
 def _quick_start_config(**overrides: Any) -> BasePostgresConfig:

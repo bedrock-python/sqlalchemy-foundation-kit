@@ -311,7 +311,8 @@ settings to `pool_recycle` and — only for a `QueuePool` subclass — `pool_siz
 `max_overflow` / `pool_timeout`, which `NullPool` and `StaticPool` reject; drops `None`
 values out of `connect_args`, and merges `extra_kwargs` last.
 `configure_orjson_serialization()` returns the `json_serializer` / `json_deserializer`
-pair and raises `ImportError` without orjson.
+pair and raises `ImportError` without the `orjson` extra, which installs `meteorjson`, a
+patched drop-in fork of `orjson`.
 
 ### Configuration
 

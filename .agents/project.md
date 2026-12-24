@@ -4,7 +4,7 @@
 
 - What this repository is: `sqlalchemy-foundation-kit`, a Python library with the foundation layer for async SQLAlchemy services on PostgreSQL (session management, Unit of Work, base ORM models, pool metrics and tracing), published on PyPI.
 - Who uses it: async services on PostgreSQL that would otherwise write their own engine, session and transaction plumbing, including services behind PgBouncer.
-- Language, version and main frameworks: Python 3.11 and newer, async only; runtime dependencies SQLAlchemy 2 (`sqlalchemy[asyncio]`), Pydantic 2 and asyncpg; optional extras `settings` (pydantic-settings), `metrics` (prometheus-client), `orjson`, `dishka`, `dependency-injector`, `telemetry` (OpenTelemetry) and `all`. The integrations are in `sqlalchemy_foundation_kit/contrib/`.
+- Language, version and main frameworks: Python 3.11 and newer, async only; runtime dependencies SQLAlchemy 2 (`sqlalchemy[asyncio]`), Pydantic 2 and asyncpg; optional extras `settings` (pydantic-settings), `metrics` (prometheus-client), `orjson` (installs `meteorjson`, a patched drop-in fork), `dishka`, `dependency-injector`, `telemetry` (OpenTelemetry) and `all`. The integrations are in `sqlalchemy_foundation_kit/contrib/`.
 - Where the documentation lives: https://bedrock-python.github.io/sqlalchemy-foundation-kit/, built with Zensical from `docs/` (`zensical.toml`) and deployed by `docs.yml` on every push to `master`. `docs/agents.md` is the one-page reference for coding assistants.
 
 ## Commands
