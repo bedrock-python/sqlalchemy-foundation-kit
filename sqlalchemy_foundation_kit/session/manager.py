@@ -89,11 +89,13 @@ def instrument_pool_class(pool_class: type, metrics: CheckoutWaitRecorder) -> ty
     Every checkout records its wait, however it ends. Two endings count as a timeout: the
     pool's own ``sqlalchemy.exc.TimeoutError`` (the queue outlasted ``pool_timeout``) and
     a builtin ``TimeoutError`` from the driver while the pool opens a new connection
-    (asyncpg's connect ``timeout``). Any other exception is a connection the pool could
-    not open, and is also recorded as an error when ``metrics`` implements
-    ``ErrorRecorder`` -- unless it is the driver's DBAPI error, which the engine's
-    ``handle_error`` reports itself. asyncpg's connect errors are not: none of them reaches
-    ``handle_error``, so this is the only place a database refusing connections shows up.
+    (asyncpg's connect ``timeout``). A caller cancelled while it waits, by a request
+    deadline shorter than ``pool_timeout`` for one, records its wait and nothing else.
+    Any other exception is a connection the pool could not open, and is also recorded as
+    an error when ``metrics`` implements ``ErrorRecorder`` -- unless it is the driver's
+    DBAPI error, which the engine's ``handle_error`` reports itself. asyncpg's connect
+    errors are not: none of them reaches ``handle_error``, so this is the only place a
+    database refusing connections shows up.
 
     ``_do_get`` is the wrong hook: ``QueuePool`` recurses into it when the non-blocking get
     comes back empty and the race for an overflow slot is lost, which is exactly the
@@ -131,6 +133,12 @@ def instrument_pool_class(pool_class: type, metrics: CheckoutWaitRecorder) -> ty
                         timed_out=True,
                     ),
                     "Failed to record database checkout timeout",
+                )
+                raise
+            except asyncio.CancelledError:
+                _safe_metric_call(
+                    lambda: metrics.record_checkout_wait(duration=time.perf_counter() - started),
+                    "Failed to record database checkout wait",
                 )
                 raise
             except Exception as exc:
