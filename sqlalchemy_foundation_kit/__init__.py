@@ -66,7 +66,7 @@ from .uow import (
 try:
     __version__ = version("sqlalchemy-foundation-kit")
 except PackageNotFoundError:  # pragma: no cover
-    __version__ = "0.5.3"
+    __version__ = "0.5.4"
 
 __all__ = [  # noqa: RUF022
     # Base ORM
