@@ -86,14 +86,15 @@ class DatabaseContainer(BaseDIContainer):
 
     Configuration:
         - ``postgres_config``: PostgreSQL configuration (``PostgresSettingsProtocol``).
-        - ``metrics``: Optional metrics collector (``PostgresMetricsProtocol``).
+        - ``metrics``: Metrics collector (``PostgresMetricsProtocol``, default: ``None``).
         - ``healthcheck_query``: SQL executed at startup (default: ``"SELECT 1"``, ``None`` to skip).
         - ``retry_config``: Retry behavior for healthcheck (default: ``RetryConfig()``).
     """
 
     # Configuration
     postgres_config = providers.Dependency()  # type: ignore[misc,var-annotated]
-    metrics = providers.Dependency(default=None)  # type: ignore[misc,var-annotated]
+    # Not Dependency(default=None): dependency-injector reads that None as "not defined".
+    metrics = providers.Object(None)  # type: ignore[misc,var-annotated]
 
     # Healthcheck configuration
     healthcheck_query = providers.Object(DEFAULT_HEALTHCHECK_QUERY)  # type: ignore[misc,var-annotated]

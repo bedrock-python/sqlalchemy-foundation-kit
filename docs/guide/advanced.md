@@ -653,8 +653,9 @@ class AppContainer(containers.DeclarativeContainer):
     # Metrics
     metrics = providers.Container(
         PrometheusMetricsContainer,
-        postgres_settings=config.provided.postgres,
+        metrics_settings=config.provided.metrics,
         default_prefix="myapp",
+        postgres_settings=config.provided.postgres,
     )
     
     # Database
@@ -674,8 +675,8 @@ class AppContainer(containers.DeclarativeContainer):
 container = AppContainer()
 await container.init_resources()
 
-# Use
-use_case = container.create_user_use_case()
+# Use: the use case hangs off an async resource, so the provider call is awaited
+use_case = await container.create_user_use_case()
 user = await use_case.execute("user@example.com", "username")
 
 # Cleanup
