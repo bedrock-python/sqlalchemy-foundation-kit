@@ -203,7 +203,7 @@ from sqlalchemy_foundation_kit import DEFAULT_HEALTHCHECK_QUERY
 async with session_manager.get_session() as session:
     await session.execute(text(DEFAULT_HEALTHCHECK_QUERY))
 
-# Graceful shutdown; the timeout is the manager's dispose_timeout
+# Close the pool once the work is done: aclose() does not wait for running transactions
 await session_manager.aclose()
 ```
 

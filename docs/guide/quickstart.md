@@ -161,7 +161,7 @@ async def main():
         # Auto-commit on exit
         # Auto-rollback on exception
     
-    # Graceful shutdown (wait for connections to close)
+    # Close the pool, once nothing uses it any more
     await session_manager.aclose()
 ```
 
@@ -413,26 +413,36 @@ async def health_check():
 
 ### Graceful Shutdown
 
-The disposal timeout belongs to the manager, not to the call that closes it:
+`aclose()` does not wait for running transactions. Stop taking new work, wait for the work
+in progress, and close the manager last:
 
 ```python
+import asyncio
 import signal
 
-session_manager = create_async_session_manager(settings.postgres, dispose_timeout=30.0)
+async def main():
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        loop.add_signal_handler(sig, stop.set)
 
-async def shutdown(session_manager: AsyncSessionManager):
-    """Graceful shutdown handler."""
-    print("Shutting down...")
-    await session_manager.aclose()
-    print("Database connections closed")
+    # aclose() runs when the outer block exits
+    async with create_async_session_manager(settings.postgres) as session_manager:
+        uow = MyUnitOfWork(session_manager.session_maker)
 
-# Register signal handler
-loop = asyncio.get_event_loop()
-loop.add_signal_handler(
-    signal.SIGTERM,
-    lambda: asyncio.create_task(shutdown(session_manager))
-)
+        # The task group exits once every worker has returned
+        async with asyncio.TaskGroup() as tasks:
+            for _ in range(4):
+                tasks.create_task(worker(uow, stop))
+
+async def worker(uow: MyUnitOfWork, stop: asyncio.Event):
+    while not stop.is_set():
+        async with uow.transaction() as tx:
+            await handle_next(tx)
 ```
+
+See [Graceful Shutdown](advanced.md#graceful-shutdown) for what happens to a transaction
+that is still running when the manager closes.
 
 ### Retry on Connection Error
 

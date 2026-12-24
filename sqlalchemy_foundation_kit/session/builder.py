@@ -253,7 +253,8 @@ class AsyncSessionManagerBuilder(Generic[SessionT]):
         """Configure how long :meth:`AsyncSessionManager.aclose` waits for engine disposal.
 
         Args:
-            timeout: Maximum seconds to wait for the engine to dispose.
+            timeout: Maximum seconds to spend closing the idle connections. It is not a wait
+                for running transactions.
 
         Returns:
             Self for method chaining.

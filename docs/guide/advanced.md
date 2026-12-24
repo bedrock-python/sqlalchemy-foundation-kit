@@ -710,38 +710,50 @@ The DI providers run exactly this at startup — see `AsyncDatabaseProvider` and
 
 ### Graceful Shutdown
 
-`aclose()` disposes the engine under `asyncio.shield`, capped by the manager's
-`dispose_timeout` (30 seconds by default). It is idempotent, and logs a warning rather
-than raising if the timeout expires.
+`aclose()` closes the idle connections in the pool. It does not wait for work in progress:
+
+- it returns at once while a transaction is still running, and that transaction goes on and
+  can still commit;
+- the connection of that transaction is not closed by `aclose()`, and may stay open until
+  the process exits;
+- `get_session()` and `get_transaction()` raise after `aclose()`, but a unit of work holds
+  the `session_maker`, so it still works and opens new connections that nothing closes.
+
+So stop taking new work, wait for the work in progress, and call `aclose()` last:
 
 ```python
-import signal
 import asyncio
+import signal
 
-# The timeout belongs to the manager, not to the call that closes it
-session_manager = create_async_session_manager(settings.postgres, dispose_timeout=30.0)
+async def main():
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        loop.add_signal_handler(sig, stop.set)
 
-async def shutdown(session_manager: AsyncSessionManager):
-    """Graceful shutdown handler."""
-    logger.info("Shutting down database connections...")
-    
-    # Wait for in-flight requests to complete
-    await session_manager.aclose()
-    
-    logger.info("Database connections closed")
+    # aclose() runs when the outer block exits
+    async with create_async_session_manager(settings.postgres) as session_manager:
+        uow = MyUnitOfWork(session_manager.session_maker)
 
-# Register signal handlers
-loop = asyncio.get_event_loop()
+        # The task group exits once every worker has returned
+        async with asyncio.TaskGroup() as tasks:
+            for _ in range(4):
+                tasks.create_task(worker(uow, stop))
 
-for sig in (signal.SIGTERM, signal.SIGINT):
-    loop.add_signal_handler(
-        sig,
-        lambda: asyncio.create_task(shutdown(session_manager))
-    )
-
-# Run application
-await run_app()
+async def worker(uow: MyUnitOfWork, stop: asyncio.Event):
+    while not stop.is_set():
+        async with uow.transaction() as tx:
+            await handle_next(tx)
 ```
+
+In a web application, close the manager in the lifespan, after the `yield`: the server gets
+there once it has finished the open requests. Your own background tasks are not requests,
+wait for them before `aclose()`.
+
+`dispose_timeout` (30 seconds by default, an argument of `create_async_session_manager`)
+limits how long `aclose()` spends closing the idle connections, for a server that no longer
+answers. When it expires, `aclose()` logs a warning and returns. `aclose()` is idempotent,
+and a cancelled caller does not interrupt the disposal.
 
 ### Connection Retry
 
