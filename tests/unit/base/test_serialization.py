@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import decimal
+import sys
+from collections.abc import Iterator
+from types import ModuleType
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
@@ -248,7 +251,7 @@ def test__json_serializer__orjson_not_installed__raises_import_error() -> None:
     from sqlalchemy_foundation_kit.base.serialization import _json_serializer
 
     # Act & Assert
-    with patch("sqlalchemy_foundation_kit.base.serialization.require_optional") as mock_require:
+    with patch("sqlalchemy_foundation_kit.base.serialization._load_orjson") as mock_require:
         mock_require.side_effect = ImportError("orjson is required")
 
         with pytest.raises(ImportError, match="orjson is required"):
@@ -263,7 +266,7 @@ def test__json_serializer__orjson_dumps_fails__logs_and_raises() -> None:
     mock_orjson.dumps.side_effect = ValueError("Serialization error")
 
     # Act & Assert
-    with patch("sqlalchemy_foundation_kit.base.serialization.require_optional", return_value=mock_orjson):
+    with patch("sqlalchemy_foundation_kit.base.serialization._load_orjson", return_value=mock_orjson):
         with patch("sqlalchemy_foundation_kit.base.serialization.logger") as mock_logger:
             with pytest.raises(TypeError, match="Cannot serialize dict to JSON"):
                 _json_serializer({"key": "value"})
@@ -365,7 +368,7 @@ def test__configure_orjson_serialization__serializer_is_internal_function() -> N
 
 def test__configure_orjson_serialization__deserializer_is_orjson_loads() -> None:
     # Arrange
-    import orjson
+    import meteorjson as orjson
 
     from sqlalchemy_foundation_kit.base.serialization import configure_orjson_serialization
 
@@ -381,7 +384,7 @@ def test__configure_orjson_serialization__orjson_not_installed__raises_import_er
     from sqlalchemy_foundation_kit.base.serialization import configure_orjson_serialization
 
     # Act & Assert
-    with patch("sqlalchemy_foundation_kit.base.serialization.require_optional") as mock_require:
+    with patch("sqlalchemy_foundation_kit.base.serialization._load_orjson") as mock_require:
         mock_require.side_effect = ImportError("orjson is required for this functionality")
 
         with pytest.raises(ImportError, match="orjson is required"):
@@ -540,3 +543,43 @@ def test__serialization__numeric_types() -> None:
     assert '"negative":-100' in result
     assert '"zero":0' in result
     assert '"decimal":"99.99"' in result
+
+
+# ============================================================================
+# _load_orjson Tests
+# ============================================================================
+
+
+@pytest.fixture
+def _clean_load_orjson() -> Iterator[None]:
+    from sqlalchemy_foundation_kit.base.serialization import _load_orjson
+
+    _load_orjson.cache_clear()
+    yield
+    _load_orjson.cache_clear()
+
+
+@pytest.mark.usefixtures("_clean_load_orjson")
+def test__load_orjson__both_installed__returns_meteorjson(monkeypatch: pytest.MonkeyPatch) -> None:
+    from sqlalchemy_foundation_kit.base.serialization import _load_orjson
+
+    # Arrange
+    meteorjson = ModuleType("meteorjson")
+    monkeypatch.setitem(sys.modules, "meteorjson", meteorjson)
+    monkeypatch.setitem(sys.modules, "orjson", ModuleType("orjson"))
+
+    # Act & Assert
+    assert _load_orjson() is meteorjson
+
+
+@pytest.mark.usefixtures("_clean_load_orjson")
+def test__load_orjson__only_orjson_installed__returns_orjson(monkeypatch: pytest.MonkeyPatch) -> None:
+    from sqlalchemy_foundation_kit.base.serialization import _load_orjson
+
+    # Arrange: orjson installed by hand, without the extra
+    orjson = ModuleType("orjson")
+    monkeypatch.setitem(sys.modules, "meteorjson", None)
+    monkeypatch.setitem(sys.modules, "orjson", orjson)
+
+    # Act & Assert
+    assert _load_orjson() is orjson

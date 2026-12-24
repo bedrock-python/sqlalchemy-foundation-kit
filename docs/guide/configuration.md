@@ -351,6 +351,11 @@ BasePostgresConfig(
 )
 ```
 
+The extra installs [meteorjson](https://pypi.org/project/meteorjson/), a drop-in fork of
+orjson with fixes for advisories that orjson has not patched. If only `orjson` itself is
+installed, it is used instead. The two do not share classes: with the extra, use
+`meteorjson.Fragment`, not `orjson.Fragment`.
+
 It becomes the engine's JSON serializer, so every `JSON` / `JSONB` column uses it,
 `PydanticJSONB` included. orjson also serializes values `json.dumps` rejects — `datetime`,
 `UUID`, `Decimal` — so a service that turns it off again has to keep its JSON columns to
