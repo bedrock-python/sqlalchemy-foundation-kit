@@ -40,6 +40,6 @@
 - Releases: release-please opens its pull request with the workflow's own token, so CI does not start on it, and `master` does not accept it without `All checks passed`. Close and reopen the release pull request to run CI, then merge it. `publish.yml` publishes to PyPI when the Release Please run on `master` completes and a `sqlalchemy-foundation-kit-v*` tag points at its commit. Before 1.0, a breaking change bumps the minor version (`bump-minor-pre-major`).
 - Tests: `tests/conftest.py` marks every test `unit` or `integration` by its directory, and the markers are strict (`--strict-markers`). Integration tests start `postgres:17-alpine` through testcontainers. When Docker is not running they are skipped, not failed.
 - Coverage: `make test` and CI's "All tests with coverage" job run the whole suite with a 90% threshold. `tests/conftest.py` drops the threshold to 0 when only integration tests run.
-- Python versions: ruff and mypy target 3.11, the lowest supported version; CI runs the unit tests on 3.11 to 3.14.
+- Python versions: ruff and mypy target 3.11, the lowest supported version; CI runs the unit tests on 3.11 to 3.15.
 - `contrib/di` is the Dishka integration (extra `dishka`); `contrib/dependency_injector` is the dependency-injector one.
 - Code style (CONTRIBUTING.md): type hints on every function, tests included; Google-style docstrings on the public API only; lines up to 120 characters; double quotes; comments only for a non-obvious why.
