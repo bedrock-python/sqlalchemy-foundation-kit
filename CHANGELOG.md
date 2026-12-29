@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/bedrock-python/sqlalchemy-foundation-kit/compare/sqlalchemy-foundation-kit-v0.5.4...sqlalchemy-foundation-kit-v0.6.0) (2026-12-29)
+
+
+### Features
+
+* support Python 3.15 ([#125](https://github.com/bedrock-python/sqlalchemy-foundation-kit/issues/125)) ([c765981](https://github.com/bedrock-python/sqlalchemy-foundation-kit/commit/c7659812f93317d0bfe372d5ced7ac7d6125e2b4))
+
 ## [0.5.4](https://github.com/bedrock-python/sqlalchemy-foundation-kit/compare/sqlalchemy-foundation-kit-v0.5.3...sqlalchemy-foundation-kit-v0.5.4) (2026-12-24)
 
 
